@@ -1,10 +1,10 @@
 using System.IO;
 
-namespace ReportZA
+namespace CivicSolve
 {
     public static class Constants
     {
-        public const string DatabaseFilename = "ReportZA.db3";
+        public const string DatabaseFilename = "CivicSolve.db3";
 
         public const SQLite.SQLiteOpenFlags Flags =
             // open the database in read/write mode

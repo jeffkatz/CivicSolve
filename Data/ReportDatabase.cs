@@ -1,9 +1,9 @@
 using SQLite;
-using ReportZA.Models;
+using CivicSolve.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace ReportZA.Data
+namespace CivicSolve.Data
 {
     public class ReportDatabase
     {

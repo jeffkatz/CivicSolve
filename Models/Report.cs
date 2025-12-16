@@ -1,7 +1,7 @@
 using SQLite;
 using System;
 
-namespace ReportZA.Models
+namespace CivicSolve.Models
 {
     public class Report
     {

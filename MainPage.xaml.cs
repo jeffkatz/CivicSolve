@@ -1,4 +1,4 @@
-﻿namespace ReportZA;
+﻿namespace CivicSolve;
 
 public partial class MainPage : ContentPage
 {

@@ -2,11 +2,11 @@ using System;
 using Microsoft.Maui;
 using Microsoft.Maui.Hosting;
 
-namespace ReportZA;
+namespace CivicSolve;
 
 class Program : MauiApplication
 {
-	protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+	protected override MauiApp CreateMauiApp() => CivicSolve.MauiProgram.CreateMauiApp();
 
 	static void Main(string[] args)
 	{

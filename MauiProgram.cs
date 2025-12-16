@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 
-namespace ReportZA;
+namespace CivicSolve;
 
 public static class MauiProgram
 {
@@ -21,7 +21,7 @@ public static class MauiProgram
 		builder.Logging.AddDebug();
 #endif
 		
-		builder.Services.AddSingleton<ReportZA.Data.ReportDatabase>();
+		builder.Services.AddSingleton<CivicSolve.Data.ReportDatabase>();
 
 		return builder.Build();
 	}

@@ -11,7 +11,7 @@
   <mp:PhoneIdentity PhoneProductId="399E9EEB-00FB-456F-9830-88D078DF8F25" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
 
   <Properties>
-    <DisplayName>$placeholder$</DisplayName>
+    <DisplayName>CivicSolve</DisplayName>
     <PublisherDisplayName>User Name</PublisherDisplayName>
     <Logo>$placeholder$.png</Logo>
   </Properties>

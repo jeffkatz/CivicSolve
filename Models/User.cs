@@ -1,6 +1,6 @@
 using SQLite;
 
-namespace ReportZA.Models
+namespace CivicSolve.Models
 {
     public class User
     {

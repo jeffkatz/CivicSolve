@@ -1,9 +1,9 @@
 ﻿using Foundation;
 
-namespace ReportZA;
+namespace CivicSolve;
 
 [Register("AppDelegate")]
 public class AppDelegate : MauiUIApplicationDelegate
 {
-	protected override MauiApp CreateMauiApp() => MauiProgram.CreateMauiApp();
+	protected override MauiApp CreateMauiApp() => CivicSolve.MauiProgram.CreateMauiApp();
 }
