@@ -1,0 +1,57 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager NavManager
+
+<div class="page">
+    <div class="top-view">
+         <!-- Optional Top Bar content if needed, but we do it per page -->
+    </div>
+    
+    <main class="content-wrapper">
+        @Body
+    </main>
+
+    <nav class="glass-nav">
+        <div class="nav-item @(GetActiveClass(""))" @onclick="@(() => NavigateTo(""))">
+            <i class="fas fa-home nav-icon"></i>
+            <span class="nav-label">Home</span>
+        </div>
+        <div class="nav-item @(GetActiveClass("map"))" @onclick="@(() => NavigateTo("map"))">
+            <i class="fas fa-map-marked-alt nav-icon"></i>
+            <span class="nav-label">Map</span>
+        </div>
+        
+        <!-- Center Floating Action Button Container -->
+        <div class="nav-fab-container" @onclick="@(() => NavigateTo("report"))">
+            <div class="nav-fab">
+                <i class="fas fa-plus"></i>
+            </div>
+        </div>
+
+        <div class="nav-item @(GetActiveClass("my-reports"))" @onclick="@(() => NavigateTo("my-reports"))">
+            <i class="fas fa-list-alt nav-icon"></i>
+            <span class="nav-label">Reports</span>
+        </div>
+        <div class="nav-item @(GetActiveClass("profile"))" @onclick="@(() => NavigateTo("profile"))">
+            <i class="fas fa-user nav-icon"></i>
+            <span class="nav-label">Profile</span>
+        </div>
+    </nav>
+</div>
+
+@code {
+    void NavigateTo(string uri)
+    {
+        NavManager.NavigateTo(uri);
+    }
+    
+    string GetActiveClass(string uri)
+    {
+        var relative = NavManager.ToBaseRelativePath(NavManager.Uri);
+        // Handle root
+        if (string.IsNullOrEmpty(relative) && string.IsNullOrEmpty(uri)) return "active";
+        // Handle exact
+        if (relative.Equals(uri, StringComparison.OrdinalIgnoreCase)) return "active";
+        
+        return "";
+    }
+}

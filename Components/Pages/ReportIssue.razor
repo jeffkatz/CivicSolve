@@ -1,0 +1,378 @@
+@page "/report"
+@inject ReportDatabase Database
+@inject NavigationManager Nav
+@using System.IO
+
+<div class="report-container">
+    <div class="header-section">
+        <h1>New Report</h1>
+        <p class="subtitle">Help fix your community</p>
+    </div>
+
+    <EditForm Model="@report" OnValidSubmit="SubmitReport">
+        
+        <div class="action-card @(string.IsNullOrEmpty(report.ImagePath) ? "" : "has-image")">
+            <div class="image-preview" style="background-image: url('@(string.IsNullOrEmpty(report.ImagePath) ? "" : report.ImagePath)')"></div>
+            
+            <button type="button" class="btn-action-main" @onclick="CapturePhoto">
+                <i class="fas fa-camera"></i>
+                <span>@(string.IsNullOrEmpty(report.ImagePath) ? "Take Evidence Photo" : "Retake Photo")</span>
+            </button>
+        </div>
+        
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="alert alert-danger mt-2">@ErrorMessage</div>
+        }
+
+        <div class="input-section">
+            <div class="location-box" @onclick="GetLocation">
+                 <div class="icon-circle">
+                     <i class="fas fa-map-marker-alt"></i>
+                 </div>
+                 <div class="location-text">
+                     <span class="label">Location</span>
+                     <span class="value">@LocationStatus</span>
+                     @if(report.Latitude != 0) {
+                        <span class="coords">(@report.Latitude.ToString("0.000"), @report.Longitude.ToString("0.000"))</span>
+                     }
+                 </div>
+                 <div class="action-arrow">
+                     <i class="fas fa-chevron-right"></i>
+                 </div>
+            </div>
+
+            <div class="form-group custom-select-group">
+                <label>Defect Type</label>
+                <div class="select-wrapper">
+                    <InputSelect @bind-Value="report.DefectType" class="modern-input">
+                        <option value="Pothole">🚧 Pothole</option>
+                        <option value="StreetLight">💡 Broken Street Light</option>
+                        <option value="WaterLeak">💧 Water Leak</option>
+                        <option value="Dumping">🗑️ Illegal Dumping</option>
+                        <option value="TrafficSignal">🚦 Traffic Signal</option>
+                        <option value="Other">❓ Other</option>
+                    </InputSelect>
+                    <i class="fas fa-chevron-down select-icon"></i>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <InputTextArea @bind-Value="report.Description" class="modern-input" rows="3" placeholder="Describe the issue..." />
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit-shield">
+            <span>SUBMIT REPORT</span>
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </EditForm>
+</div>
+
+<style>
+    .report-container {
+        padding: 20px;
+        padding-bottom: 100px;
+    }
+    
+    .header-section h1 {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 0px;
+        color: var(--color-primary);
+    }
+    .subtitle {
+        color: var(--color-text-muted);
+        margin-bottom: 25px;
+        font-weight: 500;
+    }
+
+    .action-card {
+        background: #fff;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08); /* Soft shadow */
+        padding: 24px;
+        text-align: center;
+        margin-bottom: 25px;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(0,0,0,0.05);
+    }
+    
+    .action-card.has-image {
+        padding: 0;
+        height: 250px;
+    }
+    
+    .image-preview {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0.9;
+    }
+
+    .btn-action-main {
+        background: var(--color-secondary); /* Amber/Orange */
+        color: #fff;
+        border: none;
+        padding: 18px 32px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+        position: relative;
+        z-index: 2;
+        transition: transform 0.2s;
+    }
+    
+    .has-image .btn-action-main {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        box-shadow: none;
+        font-size: 0.9rem;
+        padding: 10px 20px;
+    }
+
+    .location-box {
+        background: #fff;
+        border-radius: 20px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        border: 1px solid #f0f0f0;
+    }
+
+    .icon-circle {
+        width: 45px;
+        height: 45px;
+        background: #eef2f6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primary);
+        font-size: 1.2rem;
+        margin-right: 15px;
+    }
+
+    .location-text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .location-text .label {
+        font-size: 0.8rem;
+        color: #888;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .location-text .value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--color-primary);
+    }
+    
+    .location-text .coords {
+        font-size: 0.75rem;
+        color: #aaa;
+    }
+
+    .action-arrow {
+        color: #ccc;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 8px;
+        color: var(--color-primary);
+        font-size: 0.95rem;
+    }
+
+    .modern-input {
+        width: 100%;
+        padding: 16px;
+        background: #f8f9fa;
+        border: 2px solid transparent;
+        border-radius: 16px;
+        font-size: 1rem;
+        transition: all 0.2s;
+        font-weight: 500;
+    }
+    
+    .modern-input:focus {
+        background: #fff;
+        border-color: var(--color-primary);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(44, 62, 80, 0.1);
+    }
+
+    .select-wrapper {
+        position: relative;
+    }
+    
+    .select-icon {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #aaa;
+        pointer-events: none;
+    }
+
+    .btn-submit-shield {
+        width: 100%;
+        background: var(--color-primary); /* Navy */
+        color: white;
+        border: none;
+        padding: 20px;
+        border-radius: 20px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 10px 25px rgba(44, 62, 80, 0.3);
+        transition: transform 0.2s;
+    }
+    
+    .btn-submit-shield:active {
+        transform: scale(0.98);
+    }
+
+</style>
+
+@code {
+    Report report = new Report();
+    string LocationStatus = "Tap to Locate";
+    string ErrorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Check initial permissions status potentially?
+        // But better to check on action.
+    }
+
+    async Task CapturePhoto()
+    {
+        ErrorMessage = "";
+        try {
+            var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
+            if (status != PermissionStatus.Granted)
+            {
+                status = await Permissions.RequestAsync<Permissions.Camera>();
+            }
+
+            if (status == PermissionStatus.Granted)
+            {
+                if (MediaPicker.Default.IsCaptureSupported)
+                {
+                    FileResult photo = await MediaPicker.Default.CapturePhotoAsync();
+                    if (photo != null)
+                    {
+                        string localFilePath = Path.Combine(FileSystem.CacheDirectory, photo.FileName);
+                        using Stream sourceStream = await photo.OpenReadAsync();
+                        using FileStream localFileStream = File.OpenWrite(localFilePath);
+                        await sourceStream.CopyToAsync(localFileStream);
+                        
+                        byte[] bytes = File.ReadAllBytes(localFilePath);
+                        report.ImagePath = "data:image/png;base64," + Convert.ToBase64String(bytes);
+                    }
+                }
+                else 
+                {
+                    ErrorMessage = "Camera not supported on this device.";
+                }
+            }
+            else 
+            {
+                ErrorMessage = "Camera permission denied.";
+            }
+
+        } catch (Exception ex) {
+             ErrorMessage = $"Camera Error: {ex.Message}";
+             Console.WriteLine($"CapturePhoto Exception: {ex.Message}");
+        }
+    }
+
+    async Task GetLocation()
+    {
+        ErrorMessage = "";
+        try {
+            var status = await Permissions.CheckStatusAsync<Permissions.LocationWhenInUse>();
+            if (status != PermissionStatus.Granted)
+            {
+                status = await Permissions.RequestAsync<Permissions.LocationWhenInUse>();
+            }
+
+            if (status == PermissionStatus.Granted)
+            {
+                LocationStatus = "Locating...";
+                var location = await Geolocation.Default.GetLastKnownLocationAsync();
+                
+                // If cached location is too old or null, get fresh
+                if (location == null)
+                {
+                    var request = new GeolocationRequest(GeolocationAccuracy.High, TimeSpan.FromSeconds(10));
+                    location = await Geolocation.Default.GetLocationAsync(request);
+                }
+
+                if (location != null)
+                {
+                    report.Latitude = location.Latitude;
+                    report.Longitude = location.Longitude;
+                    LocationStatus = "Located";
+                }
+                else {
+                    LocationStatus = "Not Found";
+                    ErrorMessage = "Could not retrieve location. Ensure GPS is on.";
+                }
+            }
+            else 
+            {
+                LocationStatus = "Permission Denied";
+                ErrorMessage = "Location permission denied.";
+            }
+            
+        } catch (Exception ex) {
+             LocationStatus = "Error";
+             ErrorMessage = $"Location Error: {ex.Message}";
+        }
+    }
+
+    async Task SubmitReport()
+    {
+        if (report.Latitude == 0 || report.Longitude == 0)
+        {
+             ErrorMessage = "Please include a location.";
+             return;
+        }
+
+        report.UserId = 1; // Default user
+        report.Status = "Submitted";
+        if (string.IsNullOrEmpty(report.Title)) report.Title = $"{report.DefectType} Report";
+        
+        await Database.SaveReportAsync(report);
+        Nav.NavigateTo("my-reports");
+    }
+}

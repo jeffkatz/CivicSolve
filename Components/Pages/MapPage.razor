@@ -1,0 +1,28 @@
+@page "/map"
+@inject IJSRuntime JSRuntime
+@inject ReportDatabase Database
+
+<div class="card p-0" style="overflow: hidden; height: calc(100vh - 160px);">
+    <div id="map" style="height: 100%; width: 100%;"></div>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var reports = await Database.GetReportsAsync();
+            // Filter valid coords
+            var simpleReports = reports
+                .Where(r => r.Latitude != 0 && r.Longitude != 0)
+                .Select(r => new { 
+                    latitude = r.Latitude, 
+                    longitude = r.Longitude, 
+                    title = r.Title, 
+                    description = r.Description 
+            }).ToList();
+            
+            await JSRuntime.InvokeVoidAsync("initMap", simpleReports);
+        }
+    }
+}

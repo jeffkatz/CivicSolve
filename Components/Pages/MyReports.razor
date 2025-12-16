@@ -1,0 +1,228 @@
+@page "/my-reports"
+@inject ReportDatabase Database
+@inject NavigationManager Nav
+
+<div class="page-container">
+    <div class="page-header">
+        <h2>My Reports</h2>
+        <button class="btn-refresh" @onclick="LoadReports">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+
+    @if (reports == null)
+    {
+        <div class="loader-container">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+    }
+    else if (reports.Count == 0)
+    {
+        <div class="empty-state">
+            <i class="fas fa-clipboard-check empty-icon"></i>
+            <h3>No Reports Yet</h3>
+            <p>You haven't submitted any issues. Help improve your community!</p>
+            <button class="btn btn-primary mt-4" @onclick="@(() => Nav.NavigateTo("report"))">Submit First Report</button>
+        </div>
+    }
+    else
+    {
+        <div class="report-list">
+            @foreach (var item in reports)
+            {
+                <div class="report-card">
+                    <div class="report-image">
+                       @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" />
+                        }
+                        else
+                        {
+                            <div class="placeholder-img"><i class="fas fa-image"></i></div>
+                        }
+                    </div>
+                    <div class="report-content">
+                        <div class="report-header">
+                            <span class="report-title">@item.DefectType</span>
+                            <span class="report-date">@item.CreatedAt.ToString("MMM dd")</span>
+                        </div>
+                        <p class="report-desc">@Truncate(item.Description, 40)</p>
+                        <div class="report-footer">
+                            <span class="status-pill status-@item.Status.ToLower()">
+                                @GetStatusIcon(item.Status) @item.Status
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .page-container {
+        padding: 24px;
+        padding-bottom: 100px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .page-header h2 {
+        margin: 0;
+        font-size: 1.8rem;
+    }
+
+    .btn-refresh {
+        background: none;
+        border: none;
+        color: var(--color-primary);
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+
+    .report-card {
+        background: white;
+        border-radius: 16px;
+        padding: 12px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        display: flex;
+        gap: 16px;
+        border: 1px solid #f1f5f9;
+        transition: transform 0.2s;
+    }
+    
+    .report-card:active {
+        transform: scale(0.99);
+    }
+
+    .report-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        overflow: hidden;
+        flex-shrink: 0;
+        background: #f1f5f9;
+        position: relative;
+    }
+
+    .report-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .placeholder-img {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #cbd5e1;
+    }
+
+    .report-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .report-title {
+        font-weight: 700;
+        color: var(--color-primary);
+        font-size: 1rem;
+    }
+
+    .report-date {
+        font-size: 0.75rem;
+        color: #94a3b8;
+    }
+
+    .report-desc {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin: 4px 0;
+        line-height: 1.3;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .status-submitted { background: #e2e8f0; color: #475569; }
+    .status-inprogress { background: #fef3c7; color: #d97706; }
+    .status-fixed { background: #d1fae5; color: #059669; }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #94a3b8;
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+        color: #e2e8f0;
+        margin-bottom: 16px;
+    }
+    
+    .loader-container {
+        display: flex;
+        justify-content: center;
+        padding: 40px;
+    }
+
+</style>
+
+@code {
+    List<Report> reports;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadReports();
+    }
+
+    async Task LoadReports()
+    {
+        reports = null; // Trigger loading
+        StateHasChanged();
+        // Simulate slight delay for effect
+        await Task.Delay(300);
+        var list = await Database.GetReportsByUserAsync(1);
+        reports = list.OrderByDescending(r => r.CreatedAt).ToList();
+        StateHasChanged();
+    }
+
+    string Truncate(string value, int maxChars)
+    {
+        if (string.IsNullOrEmpty(value)) return "";
+        return value.Length <= maxChars ? value : value.Substring(0, maxChars) + "...";
+    }
+    
+    string GetStatusIcon(string status)
+    {
+        return status switch {
+            "Fixed" => "✔",
+            "InProgress" => "⚙",
+            _ => "●"
+        };
+    }
+}

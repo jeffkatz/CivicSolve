@@ -1,0 +1,252 @@
+﻿@page "/"
+@inject ReportDatabase Database
+@inject NavigationManager Nav
+
+<div class="dashboard-container">
+    <div class="header-section">
+        <div class="greeting-row">
+            <div class="avatar-circle">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="greeting-text">
+                <span class="greeting-label">Welcome back,</span>
+                <span class="user-name">Citizen John</span>
+            </div>
+        </div>
+        <div class="community-badge">
+             <i class="fas fa-shield-alt"></i> Level 3 Reporter
+        </div>
+    </div>
+
+    <!-- Main Action -->
+    <div class="hero-action-section">
+        <button class="btn-emergency-report" @onclick="@(() => Nav.NavigateTo("report"))">
+            <div class="btn-icon">
+                <i class="fas fa-camera"></i>
+            </div>
+            <span class="btn-label">REPORT ISSUE</span>
+        </button>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+        <div class="stat-card">
+            <div class="stat-value text-accent">@activeReports</div>
+            <div class="stat-label">Active Reports</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value text-success">@fixedReports</div>
+            <div class="stat-label">Community Fixes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value text-primary">@points</div>
+            <div class="stat-label">Impact Points</div>
+        </div>
+    </div>
+
+    <!-- Recent Header -->
+    <div class="section-header">
+        <h3>Recent Activity</h3>
+        <a href="map" class="link-view-all">View Map</a>
+    </div>
+
+    <!-- Mini List -->
+    <div class="recent-list">
+        <!-- Placeholder for recent items -->
+        <div class="info-card" @onclick="@(() => Nav.NavigateTo("map"))">
+            <i class="fas fa-map-marked-alt text-primary fa-2x mb-2"></i>
+            <p>View reported issues in your area on the live map.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-container {
+        padding: 24px;
+        padding-bottom: 100px;
+        background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+        min-height: 100vh;
+    }
+
+    .header-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 32px;
+    }
+
+    .greeting-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .avatar-circle {
+        width: 48px;
+        height: 48px;
+        background: #e2e8f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--color-primary);
+        font-size: 1.2rem;
+    }
+
+    .greeting-text {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .greeting-label {
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .user-name {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: var(--color-primary);
+    }
+
+    .community-badge {
+        background: #ecfdf5;
+        color: #059669;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .hero-action-section {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 32px;
+    }
+
+    .btn-emergency-report {
+        background: linear-gradient(135deg, var(--color-primary) 0%, #1e293b 100%);
+        color: white;
+        border: none;
+        border-radius: 24px;
+        width: 100%;
+        height: 140px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.3), 0 8px 10px -6px rgba(15, 23, 42, 0.3);
+        transition: transform 0.2s;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn-emergency-report::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(45deg, transparent 0%, rgba(255,255,255,0.1) 100%);
+    }
+
+    .btn-emergency-report:active {
+        transform: scale(0.98);
+        box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.3);
+    }
+
+    .btn-icon {
+        font-size: 3rem;
+        margin-bottom: 12px;
+        color: var(--color-secondary);
+        filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    }
+
+    .btn-label {
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+    }
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 32px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 16px;
+        border-radius: 16px;
+        text-align: center;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        border: 1px solid #f1f5f9;
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .stat-label {
+        font-size: 0.7rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+    }
+
+    .section-header h3 {
+        font-size: 1.1rem;
+        margin: 0;
+        color: var(--color-primary);
+    }
+
+    .link-view-all {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--color-secondary);
+        text-decoration: none;
+    }
+    
+    .info-card {
+        background: #eff6ff;
+        border-radius: 16px;
+        padding: 20px;
+        text-align: center;
+        color: #1e3a8a;
+    }
+    
+    .text-accent { color: var(--color-secondary); }
+    .text-success { color: #10b981; }
+    .text-primary { color: var(--color-primary); }
+
+</style>
+
+@code {
+    int activeReports = 0;
+    int fixedReports = 0;
+    int points = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var reports = await Database.GetReportsByUserAsync(1);
+        activeReports = reports.Count(r => r.Status != "Fixed");
+        
+        var allReports = await Database.GetReportsAsync();
+        fixedReports = allReports.Count(r => r.Status == "Fixed"); // Mock community stat
+        
+        points = (reports.Count * 10) + (reports.Count(r => r.Status == "Fixed") * 50);
+    }
+}
